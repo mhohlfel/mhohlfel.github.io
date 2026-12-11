@@ -22,8 +22,10 @@ html,
 body {
   margin: 0;
   padding: 0;
+  color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(circle at 20% 0%, #17273d 0%, var(--bg) 65%);
+  background-color: #0c131d;
+  background-image: radial-gradient(circle at 20% 0%, #17273d 0%, var(--bg) 65%);
   color: var(--text);
   min-height: 100dvh;
   -webkit-user-select: none;
@@ -36,15 +38,13 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(12, 19, 29, 0.88);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  background-color: #0e1726;
   border-bottom: 1px solid var(--panel-border);
-  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  padding: 7px 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .brand {
@@ -319,12 +319,17 @@ body {
   }
 
   .photo-m505 {
-    max-width: min(720px, calc((100dvh - 260px) * 1.4876));
+    max-width: min(740px, calc((100dvh - 210px) * 1.4876));
+  }
+
+  .m503-pair-grid[data-view="both"] .photo-m503,
+  .m503-pair-grid[data-view="both"] .photo-ds100 {
+    max-width: min(540px, calc(((100dvh - 235px) / 2) * 1.4947));
   }
 
   .m503-pair-grid[data-view="ds100"] .photo-ds100,
   .m503-pair-grid[data-view="m503"] .photo-m503 {
-    max-width: min(690px, calc((100dvh - 260px) * 1.4947));
+    max-width: min(700px, calc((100dvh - 210px) * 1.4947));
   }
 
   .exam-panel {
@@ -338,6 +343,66 @@ body {
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 1360px) {
+  .brand-sub {
+    display: none;
+  }
+}
+
+@media (min-width: 1080px) and (min-height: 600px) {
+  #m503-unit-stage[data-view="both"] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  #m503-unit-stage[data-view="both"] .m503-pair-grid {
+    width: auto;
+    flex: 0 1 auto;
+    gap: 8px;
+  }
+
+  #m503-unit-stage[data-view="both"] .photo-m503,
+  #m503-unit-stage[data-view="both"] .photo-ds100 {
+    width: min(540px, calc(((100dvh - 180px) / 2) * 1.4947));
+    max-width: 100%;
+  }
+
+  #m503-unit-stage[data-view="both"] .mic-unit {
+    flex-direction: column;
+    width: 124px;
+    padding: 12px 10px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  #m503-unit-stage[data-view="both"] .ptt-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    padding: 10px 8px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  #m503-unit-stage[data-view="both"] .mic-subkeys {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  #m503-unit-stage[data-view="both"] .mic-mini-btn {
+    min-width: 0;
+    padding: 8px 6px;
+  }
+
+  #m503-unit-stage[data-view="both"] .mic-mini-btn:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -459,8 +524,8 @@ body {
 .m503-pair-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   align-items: center;
   justify-items: center;
 }
