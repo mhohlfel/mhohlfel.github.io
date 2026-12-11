@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "SRC Seefunk-Emulator (IC-M505 & IC-M503E / DS-100)",
+  "short_name": "SRC Funk",
+  "description": "Praxis-Emulator für das Short Range Certificate (SRC) mit ICOM IC-M505 und IC-M503E + DS-100.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c131d",
+  "theme_color": "#0c131d",
+  "icons": [
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

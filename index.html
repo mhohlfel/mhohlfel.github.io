@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c131d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SRC Funk" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <title>SRC Praxis-Emulator — ICOM IC-M505 &amp; IC-M503E / DS-100</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <div class="brand-title">SRC Seefunk</div>
+        <div id="input-hint-sub" class="brand-sub">Multitouch: 2 Finger · Drehregler: Drehen/Mausrad · PTT: Halten/Leertaste</div>
+      </div>
+    </div>
+
+    <div class="seg-ctrl" role="tablist" aria-label="Lernmodus">
+      <button id="btn-mode-training" class="seg-btn active" type="button">Übung</button>
+      <button id="btn-mode-exam" class="seg-btn" type="button">Prüfung</button>
+    </div>
+
+    <div class="seg-ctrl" role="tablist" aria-label="Funkanlage">
+      <button id="btn-cand-m505" class="seg-btn active" type="button">IC-M505</button>
+      <button id="btn-cand-m503" class="seg-btn" type="button">IC-M503 + DS-100</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-gps-toggle" class="action-chip" type="button" title="Externes GPS-Signal am Gerät ein-/ausschalten">GPS: AN</button>
+      <button id="btn-misconfig" class="action-chip trap" type="button">Verstellen</button>
+      <button id="btn-reset-radios" class="action-chip" type="button" title="Funkanlage auf Standard zurücksetzen">Reset</button>
+      <button id="btn-bremen-ack" class="action-chip bremen" type="button">Bremen ACK</button>
+      <button id="btn-audio-toggle" class="action-chip" type="button">Ton: Stumm</button>
+
+      <div class="settings-anchor">
+        <button id="btn-settings-toggle" class="action-chip icon-chip" type="button" aria-label="Einstellungen" title="Bedien- und Prüfer-Einstellungen">⚙</button>
+        <div id="settings-popover" class="settings-popover" role="dialog" aria-label="Einstellungen">
+          <div class="popover-title">Einstellungen &amp; Einhand-Hilfen</div>
+          <button id="btn-toggle-auto-bremen" class="popover-btn" type="button">Bremen Auto-ACK: AN</button>
+          <button id="btn-scroll-dir" class="popover-btn" type="button">Mausrad: Standard</button>
+          <div class="popover-divider"></div>
+          <div class="popover-subtitle">Apple Pencil / Einhand-Latch (alternativ zu Multitouch):</div>
+          <div class="popover-latch-row">
+            <button id="btn-m505-latch-hl" class="popover-btn mini" type="button">[H/L] Latch</button>
+            <button id="btn-m505-latch-16c" class="popover-btn mini" type="button">[16•C] Set-Mode</button>
+            <button id="btn-m503-latch-hilo" class="popover-btn mini" type="button">[HI/LO] Latch</button>
+            <button id="btn-m503-latch-16" class="popover-btn mini" type="button">[16] Set-Mode</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: SINGLE ACTIVE RADIO SET -->
+    <section id="stations-area" class="stations-area">
+      <!-- SET 1: ICOM IC-M505 -->
+      <div id="col-m505" class="station-col station-col-m505 candidate-active">
+        <div class="station-header">
+          <div class="station-badge">
+            <span>ICOM IC-M505</span>
+            <span id="badge-m505" class="candidate-tag">Aktives Gerät</span>
+            <span id="alarm-m505" class="alarm-pill">ALARM</span>
+          </div>
+          <div class="station-header-right">
+            <span id="latch-m505" class="latch-status"></span>
+          </div>
+        </div>
+
+        <div class="unit-stage">
+          <div id="chassis-m505" class="photo-panel photo-m505" aria-label="ICOM IC-M505">
+            <img class="panel-bg-img" src="m505.png" alt="ICOM IC-M505 Frontplatte" draggable="false" />
+
+            <!-- LCD Overlay -->
+            <div id="lcd-m505" class="lcd-screen lcd-m505"></div>
+
+            <!-- Rotating VOL Knob -->
+            <div class="knob-wrap m505-vol-wrap" id="m505-vol-wrap" title="Drehen oder Mausrad: Lautstärke (VOL)">
+              <div class="knob-viewport">
+                <div class="knob-disc" id="m505-vol-knob">
+                  <img src="m505.png" alt="" draggable="false" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Rotating SQL Knob -->
+            <div class="knob-wrap m505-sql-wrap" id="m505-sql-wrap" title="Drehen oder Mausrad: Rauschsperre (SQL)">
+              <div class="knob-viewport">
+                <div class="knob-disc" id="m505-sql-knob">
+                  <img src="m505.png" alt="" draggable="false" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Rotating Main CHANNEL/ENTER Dial -->
+            <div class="knob-wrap m505-dial-wrap" id="m505-dial-wrap" title="Drehen oder Mausrad: Kanal / Menü | Mitte: ENTER">
+              <div class="knob-viewport">
+                <div class="knob-disc" id="m505-dial-ring">
+                  <img src="m505.png" alt="" draggable="false" />
+                </div>
+              </div>
+              <button class="m505-enter-center" id="m505-enter" type="button" aria-label="ENTER"></button>
+            </div>
+
+            <!-- Button Hotspots -->
+            <button id="m505-power" class="photo-hotspot hs-m505-power" type="button" aria-label="POWER" title="Kurz: Ein | 1s halten: Aus"></button>
+            <button id="m505-hl" class="photo-hotspot hs-m505-hl" type="button" aria-label="H/L" title="Tippen: 25W/1W | Halten (2. Finger) / Rechtsklick: Zweitfunktion"></button>
+            <button id="m505-scan" class="photo-hotspot hs-m505-scan" type="button" aria-label="SCAN TAG" title="Kurz: Scan | 1s: TAG"></button>
+            <button id="m505-dial" class="photo-hotspot hs-m505-dial" type="button" aria-label="DIAL DUAL GRP" title="Kurz: Betriebskanal | 1s: Dualwatch | H/L+DIAL: DSC/INT/ATIS"></button>
+            <button id="m505-16c" class="photo-hotspot hs-m505-16c" type="button" aria-label="16 C" title="Kurz: CH 16 | 1s: CALL | Mit POWER: Set-Mode"></button>
+
+            <!-- Hinged Red Distress Assembly -->
+            <div id="m505-distress-well" class="distress-well hs-m505-dist">
+              <span id="m505-flap-toggle" class="distress-flap-tab" title="Schutzklappe schließen">Schließen</span>
+              <div id="m505-flap" class="distress-flap" title="Tippen zum Öffnen der Schutzkappe"></div>
+              <button id="m505-distress" class="distress-btn" type="button" aria-label="DISTRESS" title="5 Sekunden gedrückt halten für Notalarm"></button>
+            </div>
+
+            <button id="m505-menu" class="photo-hotspot hs-m505-menu" type="button" aria-label="MENU" title="DSC-Menü"></button>
+            <button id="m505-clr" class="photo-hotspot hs-m505-clr" type="button" aria-label="CLR" title="Löschen / Abbruch / Alarmton aus"></button>
+            <button id="m505-hail" class="photo-hotspot hs-m505-hail" type="button" aria-label="HAIL RX" title="Kurz: Megafon | 1s: RX-Lautsprecher | H/L+HAIL: Nebelhorn"></button>
+            <button id="m505-ic" class="photo-hotspot hs-m505-ic" type="button" aria-label="IC" title="Intercom"></button>
+          </div>
+
+          <!-- Hand Microphone for IC-M505 -->
+          <div class="mic-unit" aria-label="IC-M505 Handmikrofon">
+            <div class="mic-grille"></div>
+            <button id="m505-ptt" class="ptt-btn" type="button" title="Gedrückt halten (oder Leertaste) zum Sprechen">PTT Sprechen</button>
+            <div class="mic-subkeys">
+              <button id="m505-mic-up" class="mic-mini-btn" type="button" title="Kanal hoch">▲</button>
+              <button id="m505-mic-dn" class="mic-mini-btn" type="button" title="Kanal runter">▼</button>
+              <button id="m505-mic-hl" class="mic-mini-btn" type="button" title="25W / 1W">HI/LO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SET 2: ICOM IC-M503E + DS-100 -->
+      <div id="col-m503" class="station-col station-col-m503">
+        <div class="station-header">
+          <div class="station-badge">
+            <span>IC-M503E + DS-100</span>
+            <span id="badge-m503" class="candidate-tag" style="display:none;">Aktives Gerät</span>
+            <span id="alarm-m503" class="alarm-pill">ALARM</span>
+          </div>
+          <div class="station-header-right">
+            <span id="latch-m503" class="latch-status"></span>
+            <div id="m503-zoom-group" class="seg-ctrl compact" role="tablist" aria-label="Geräteansicht">
+              <button class="seg-btn active" type="button" data-m503-view="both">Beide</button>
+              <button class="seg-btn" type="button" data-m503-view="ds100">DS-100 groß</button>
+              <button class="seg-btn" type="button" data-m503-view="m503">IC-M503 groß</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="unit-stage">
+          <div id="m503-pair-grid" class="m503-pair-grid" data-view="both">
+            <!-- Left Panel: IC-M503E -->
+            <div id="chassis-m503" class="photo-panel photo-m503" aria-label="ICOM IC-M503E">
+              <img class="panel-bg-img" src="m503-ds-100.png" alt="ICOM IC-M503E Frontplatte" draggable="false" />
+              <div id="lcd-m503" class="lcd-screen lcd-m503"></div>
+
+              <!-- Rotating VOL Knob -->
+              <div class="knob-wrap m503-vol-wrap" id="m503-vol-wrap" title="Drehen oder Mausrad: Lautstärke (VOL)">
+                <div class="knob-viewport">
+                  <div class="knob-disc" id="m503-vol-knob">
+                    <img src="m503-ds-100.png" alt="" draggable="false" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rotating SQL Knob -->
+              <div class="knob-wrap m503-sql-wrap" id="m503-sql-wrap" title="Drehen oder Mausrad: Rauschsperre (SQL)">
+                <div class="knob-viewport">
+                  <div class="knob-disc" id="m503-sql-knob">
+                    <img src="m503-ds-100.png" alt="" draggable="false" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rotating CHANNEL Dial -->
+              <div class="knob-wrap m503-dial-wrap" id="m503-dial-wrap" title="Drehen oder Mausrad: Kanal / Set-Mode">
+                <div class="knob-viewport">
+                  <div class="knob-disc" id="m503-dial-ring">
+                    <img src="m503-ds-100.png" alt="" draggable="false" />
+                  </div>
+                </div>
+              </div>
+
+              <button id="m503-16" class="photo-hotspot hs-m503-16" type="button" aria-label="16" title="CH 16 | Mit POWER: Set-Mode"></button>
+              <button id="m503-power" class="photo-hotspot hs-m503-power" type="button" aria-label="POWER" title="Schaltet IC-M503E und DS-100 ein/aus"></button>
+              <button id="m503-dual" class="photo-hotspot hs-m503-dual" type="button" aria-label="DUAL"></button>
+              <button id="m503-scan" class="photo-hotspot hs-m503-scan" type="button" aria-label="SCAN TAG"></button>
+              <button id="m503-dial" class="photo-hotspot hs-m503-dial" type="button" aria-label="DIAL"></button>
+              <button id="m503-call" class="photo-hotspot hs-m503-call" type="button" aria-label="CALL"></button>
+              <button id="m503-hilo" class="photo-hotspot hs-m503-hilo" type="button" aria-label="HI/LO" title="Tippen: 25W/1W | Halten (2. Finger) / Rechtsklick: Zweitfunktion"></button>
+              <button id="m503-dimmer" class="photo-hotspot hs-m503-dimmer" type="button" aria-label="DIMMER"></button>
+            </div>
+
+            <!-- Right Panel: DS-100 DSC Controller -->
+            <div id="chassis-ds100" class="photo-panel photo-ds100" aria-label="ICOM DS-100 DSC Controller">
+              <img class="panel-bg-img" src="m503-ds-100.png" alt="ICOM DS-100 Frontplatte" draggable="false" />
+              <div id="lcd-ds100" class="lcd-screen lcd-ds100"></div>
+
+              <!-- Hinged Red Distress Assembly -->
+              <div id="ds100-distress-well" class="distress-well hs-ds100-dist">
+                <span id="ds100-flap-toggle" class="distress-flap-tab" title="Schutzklappe schließen">Schließen</span>
+                <div id="ds100-flap" class="distress-flap" title="Tippen zum Öffnen der Schutzkappe"></div>
+                <button id="ds100-distress" class="distress-btn" type="button" aria-label="DISTRESS" title="5 Sekunden gedrückt halten für Notalarm"></button>
+              </div>
+
+              <button id="ds100-clr" class="photo-hotspot hs-ds100-clr" type="button" aria-label="CLR"></button>
+              <button id="ds100-call" class="photo-hotspot hs-ds100-call" type="button" aria-label="CALL" title="Tippen: DSC Menü | Mit ENT gleichzeitig: TX"></button>
+              <button id="ds100-ent" class="photo-hotspot hs-ds100-ent" type="button" aria-label="ENT" title="Tippen: OK | Mit CALL gleichzeitig: TX"></button>
+              <button id="ds100-tx-bridge" class="photo-hotspot hs-ds100-tx" type="button" aria-label="TX CALL+ENT" title="Ein-Finger-Reserve: CALL + ENT (TX)"></button>
+
+              <!-- 3x4 Keypad Hotspots -->
+              <button class="photo-hotspot hs-ds100-pad ds-c1 ds-r1" data-dsk="1" type="button" aria-label="1 QZ"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c2 ds-r1" data-dsk="2" type="button" aria-label="2 ABC"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c3 ds-r1" data-dsk="3" type="button" aria-label="3 DEF"></button>
+
+              <button class="photo-hotspot hs-ds100-pad ds-c1 ds-r2" data-dsk="4" type="button" aria-label="4 GHI"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c2 ds-r2" data-dsk="5" type="button" aria-label="5 JKL"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c3 ds-r2" data-dsk="6" type="button" aria-label="6 MNO"></button>
+
+              <button class="photo-hotspot hs-ds100-pad ds-c1 ds-r3" data-dsk="7" type="button" aria-label="7 PRS"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c2 ds-r3" data-dsk="8" type="button" aria-label="8 TUV"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c3 ds-r3" data-dsk="9" type="button" aria-label="9 WXY"></button>
+
+              <button class="photo-hotspot hs-ds100-pad ds-c1 ds-r4" data-dsk="Aa" type="button" aria-label="A/a"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c2 ds-r4" data-dsk="0" type="button" aria-label="0"></button>
+              <button class="photo-hotspot hs-ds100-pad ds-c3 ds-r4" data-dsk="BS" type="button" aria-label="BS"></button>
+
+              <!-- 4-Way Rocker Hotspots -->
+              <button id="ds100-left" class="photo-hotspot hs-ds100-left" type="button" aria-label="Links"></button>
+              <button id="ds100-up" class="photo-hotspot hs-ds100-up" type="button" aria-label="Hoch"></button>
+              <button id="ds100-down" class="photo-hotspot hs-ds100-down" type="button" aria-label="Runter"></button>
+              <button id="ds100-right" class="photo-hotspot hs-ds100-right" type="button" aria-label="Rechts"></button>
+            </div>
+          </div>
+
+          <!-- Hand Microphone for IC-M503E -->
+          <div class="mic-unit" aria-label="IC-M503E Handmikrofon">
+            <div class="mic-grille"></div>
+            <button id="m503-ptt" class="ptt-btn" type="button" title="Gedrückt halten (oder Leertaste) zum Sprechen">PTT Sprechen</button>
+            <div class="mic-subkeys">
+              <button id="m503-mic-up" class="mic-mini-btn" type="button" title="Kanal hoch">▲</button>
+              <button id="m503-mic-dn" class="mic-mini-btn" type="button" title="Kanal runter">▼</button>
+              <button id="m503-mic-hl" class="mic-mini-btn" type="button" title="25W / 1W">HI/LO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Single-Line Funk-Ticker -->
+      <div id="live-traffic-toast" class="live-traffic-toast">
+        <span class="toast-tag">FUNK</span>
+        <span id="live-traffic-text" class="toast-text">Bereit — CH 16 &amp; CH 70 DSC aktiv.</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: TABBED IPADOS INSPECTOR -->
+    <aside class="exam-panel">
+      <div class="panel-section task-picker-card">
+        <div class="panel-title">
+          <span>Prüfungsaufgabe (Anlage 3)</span>
+          <button id="btn-new-variant" class="mini-pill-btn" type="button">Neue Variante</button>
+        </div>
+        <select id="task-select" class="task-select"></select>
+        <button id="btn-restart-task" class="action-chip full-width-btn" type="button">Aufgabe neu starten</button>
+      </div>
+
+      <div id="inspector-tabs" class="seg-ctrl inspector-tabs" role="tablist" aria-label="Prüfungsbereich">
+        <button class="seg-btn active" type="button" data-tab="task">Aufgabe</button>
+        <button id="tab-btn-cue" class="seg-btn" type="button" data-tab="cue">Spickzettel</button>
+        <button class="seg-btn" type="button" data-tab="log">Protokoll <span id="log-unread-badge" class="unread-badge"></span></button>
+      </div>
+
+      <div class="inspector-scroll">
+        <!-- TAB 1: TASK -->
+        <div class="tab-pane active" data-pane="task">
+          <div id="datasheet-section" class="panel-section">
+            <div class="panel-title"><span>Schiffsdatenblatt</span></div>
+            <div id="datasheet-grid" class="datasheet-grid"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="panel-title"><span>Aufgabenstellung</span></div>
+            <div id="brief-text" class="brief-text"></div>
+          </div>
+
+          <div id="training-section" class="panel-section">
+            <div class="panel-title">
+              <span>Zwischenschritte</span>
+              <span id="training-progress" style="color:#38bdf8;"></span>
+            </div>
+            <ul id="step-list" class="step-list"></ul>
+            <div id="trap-box" style="margin-top:8px;display:none;">
+              <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:4px;">Erkannte Geräte-Verstellungen:</div>
+              <ul id="trap-list" class="trap-list"></ul>
+            </div>
+            <button id="btn-toggle-cue" class="action-chip full-width-btn" style="margin-top:10px;" type="button">Sprechfunk-Spickzettel öffnen →</button>
+          </div>
+
+          <div id="exam-section" class="panel-section" style="display:none;">
+            <div class="panel-title"><span>Prüfungsauswertung</span></div>
+            <p style="margin:0 0 8px;font-size:12px;color:#94a3b8;">Im Prüfungsmodus sind Hilfen und Zwischenschritte ausgeblendet. Führen Sie die Aufgabe selbstständig durch und werten Sie danach aus.</p>
+            <button id="btn-evaluate-exam" class="action-chip full-width-btn" style="background:#1d4ed8;border-color:#60a5fa;" type="button">Aufgabe abschließen &amp; Auswerten</button>
+            <div id="exam-result" style="margin-top:10px;display:none;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CUE CARD -->
+        <div class="tab-pane" data-pane="cue">
+          <div class="panel-section">
+            <div class="panel-title"><span>Sprechfunk-Spickzettel (Cue Card)</span></div>
+            <div id="cue-box" class="cue-box large"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LOG -->
+        <div class="tab-pane" data-pane="log">
+          <div class="panel-section">
+            <div class="panel-title">
+              <span>Funk- &amp; DSC-Protokoll</span>
+              <button id="btn-clear-log" class="mini-pill-btn" type="button">Leeren</button>
+            </div>
+            <div id="radio-log" class="log-list"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MISCONFIGURATION MODAL -->
+  <div id="misconfig-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-title" style="margin-bottom:4px;">
+        <span>Gerät verstellen (Prüfungs-Vorbereitung)</span>
+        <button id="btn-close-misconfig" class="mini-pill-btn" type="button">✕</button>
+      </div>
+      <p style="margin:0;font-size:12px;color:#94a3b8;">Wählen Sie realistische Fehlkonfigurationen für das aktive Prüflingsgerät oder erzeugen Sie eine Zufalls-Verstellung.</p>
+      <div id="misconfig-list" class="preset-check-list"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-apply-misconfig" class="action-chip" style="flex:1;background:#b45309;border-color:#f59e0b;" type="button">Auswahl anwenden</button>
+        <button id="btn-random-misconfig" class="action-chip trap" style="flex:1;" type="button">Zufalls-Verstellung</button>
+        <button id="btn-reset-misconfig" class="action-chip" style="flex:1;" type="button">Standard</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/channels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/radio-bus.js"></script>
+  <script defer src="js/ic-m505.js"></script>
+  <script defer src="js/ic-m503.js"></script>
+  <script defer src="js/ds-100.js"></script>
+  <script defer src="js/scenarios.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
