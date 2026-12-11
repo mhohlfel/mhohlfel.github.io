@@ -65,12 +65,14 @@
       })(tabButtons[ti]);
     }
 
+    var m503Stage = document.getElementById('m503-unit-stage');
     var m503PairGrid = document.getElementById('m503-pair-grid');
     var m503ZoomGroup = document.getElementById('m503-zoom-group');
     function setM503View(view) {
       if (view !== 'both' && view !== 'ds100' && view !== 'm503') view = 'both';
       prefs.m503View = view;
       savePref('m503View', view);
+      if (m503Stage) m503Stage.setAttribute('data-view', view);
       if (m503PairGrid) m503PairGrid.setAttribute('data-view', view);
       if (m503ZoomGroup) {
         var zBtns = m503ZoomGroup.querySelectorAll('[data-m503-view]');
